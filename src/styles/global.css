@@ -18,6 +18,13 @@
     overflow-wrap: anywhere;
   }
 
+  @supports (scrollbar-gutter: stable) {
+    /* html이 스크롤바 자리를 유지하므로 Radix의 중복 여백을 제거한다. */
+    body[data-scroll-locked] {
+      margin-right: 0 !important;
+    }
+  }
+
   button:not(:disabled) {
     cursor: pointer;
   }
