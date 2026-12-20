@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import type { Book } from '@/features/book';
-import { useToast } from '@/shared/ui/Toast';
+import { useToast, type ToastActionFocus } from '@/shared/ui/Toast';
 
 import { wishlistKeys } from '../api/queryKeys';
 import { wishlistRepository } from '../api/wishlistRepository';
@@ -65,7 +65,7 @@ export function useToggleWish(book: Book) {
   const showToast = useToast();
   const { mutate } = useChangeWish();
 
-  return () => {
+  return (undoFocus?: ToastActionFocus) => {
     const items = queryClient.getQueryData<WishItem[]>(wishlistKeys.list) ?? [];
     const wished = findWish(items, book.id);
 
@@ -76,7 +76,11 @@ export function useToggleWish(book: Book) {
 
     showToast({
       message: '찜 목록에서 삭제했습니다.',
-      action: { label: '실행 취소', onClick: () => mutate({ item: wished, isWished: true }) },
+      action: {
+        label: '실행 취소',
+        onClick: () => mutate({ item: wished, isWished: true }),
+        focus: undoFocus,
+      },
     });
     mutate({ item: wished, isWished: false });
   };

@@ -7,16 +7,22 @@ import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from '@/shared/
 import { Select } from '@/shared/ui/Select';
 
 import { SEARCH_TARGETS, type SearchCondition, type SearchTarget } from '../model/searchCondition';
+import { isComposing } from './isComposing';
 
 type DetailCondition = Extract<SearchCondition, { mode: 'detail' }>;
 
 interface DetailSearchPopoverProps {
   /** 실행된 상세 검색 조건. 전체 검색 중이면 null이다. */
   condition: DetailCondition | null;
+  locationKey: string;
   onSearch: (condition: DetailCondition) => void;
 }
 
-export function DetailSearchPopover({ condition, onSearch }: DetailSearchPopoverProps) {
+export function DetailSearchPopover({
+  condition,
+  locationKey,
+  onSearch,
+}: DetailSearchPopoverProps) {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
@@ -30,6 +36,7 @@ export function DetailSearchPopover({ condition, onSearch }: DetailSearchPopover
         {/* 닫힐 때 사라지므로 다시 열면 실행된 조건에서 시작한다. */}
         <DetailSearchForm
           condition={condition}
+          locationKey={locationKey}
           onSubmit={(next) => {
             setIsOpen(false);
             onSearch(next);
@@ -42,12 +49,23 @@ export function DetailSearchPopover({ condition, onSearch }: DetailSearchPopover
 
 interface DetailSearchFormProps {
   condition: DetailCondition | null;
+  locationKey: string;
   onSubmit: (condition: DetailCondition) => void;
 }
 
-function DetailSearchForm({ condition, onSubmit }: DetailSearchFormProps) {
-  const [target, setTarget] = useState<SearchTarget>(condition?.target ?? 'title');
-  const [query, setQuery] = useState(condition?.query ?? '');
+function DetailSearchForm({ condition, locationKey, onSubmit }: DetailSearchFormProps) {
+  const savedTarget = condition?.target ?? 'title';
+  const savedQuery = condition?.query ?? '';
+  const [target, setTarget] = useState<SearchTarget>(savedTarget);
+  const [query, setQuery] = useState(savedQuery);
+  const [syncedLocationKey, setSyncedLocationKey] = useState(locationKey);
+
+  if (locationKey !== syncedLocationKey) {
+    setSyncedLocationKey(locationKey);
+    setTarget(savedTarget);
+    setQuery(savedQuery);
+  }
+
   const trimmed = query.trim();
 
   const handleSubmit = (event: SyntheticEvent) => {
@@ -76,7 +94,7 @@ function DetailSearchForm({ condition, onSubmit }: DetailSearchFormProps) {
           className="h-9 min-w-0 flex-1 border-b border-action px-2.5 text-caption outline-hidden placeholder:text-ink-subtle desktop:text-body-2"
           onChange={(event) => setQuery(event.target.value)}
           onKeyDown={(event) => {
-            if (event.key === 'Enter' && event.nativeEvent.isComposing) event.preventDefault();
+            if (event.key === 'Enter' && isComposing(event.nativeEvent)) event.preventDefault();
           }}
         />
       </div>

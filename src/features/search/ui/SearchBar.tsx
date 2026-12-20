@@ -4,29 +4,28 @@ import { cn } from '@/shared/lib/cn';
 import { SearchIcon } from '@/shared/ui/icons';
 
 import { useSearchHistory } from '../hooks/useSearchHistory';
+import { isComposing } from './isComposing';
 import { SearchHistory } from './SearchHistory';
 
 interface SearchBarProps {
   /** 실행된 전체 검색어. 상세 검색 중이면 빈 문자열이다. */
   query: string;
+  /** 실행된 상세 검색의 URL 기록 키. */
+  detailSearchKey?: string;
   onSearch: (query: string) => void;
 }
 
-/** 한글 조합을 끝내는 Enter는 검색으로 보지 않는다. */
-const isComposing = (event: KeyboardEvent) =>
-  event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229;
-
-export function SearchBar({ query, onSearch }: SearchBarProps) {
+export function SearchBar({ query, detailSearchKey, onSearch }: SearchBarProps) {
   const [draft, setDraft] = useState(query);
-  const [syncedQuery, setSyncedQuery] = useState(query);
+  const [syncedSearch, setSyncedSearch] = useState({ query, detailSearchKey });
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const { history, addHistory, removeHistory } = useSearchHistory();
 
-  // 뒤로 가기나 상세 검색으로 조건이 바뀌면 입력창도 맞춘다.
-  if (query !== syncedQuery) {
-    setSyncedQuery(query);
+  // 같은 상세 조건을 다시 검색해도 전체 검색의 작성 중인 입력을 비운다.
+  if (query !== syncedSearch.query || detailSearchKey !== syncedSearch.detailSearchKey) {
+    setSyncedSearch({ query, detailSearchKey });
     setDraft(query);
   }
 
@@ -62,7 +61,7 @@ export function SearchBar({ query, onSearch }: SearchBarProps) {
   };
 
   const handleKeyDown = (event: KeyboardEvent) => {
-    if (event.key === 'Enter' && isComposing(event)) {
+    if (event.key === 'Enter' && isComposing(event.nativeEvent)) {
       event.preventDefault();
       return;
     }
@@ -72,7 +71,7 @@ export function SearchBar({ query, onSearch }: SearchBarProps) {
       return;
     }
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
-    if (isComposing(event)) return;
+    if (isComposing(event.nativeEvent)) return;
 
     event.preventDefault();
     if (!isHistoryVisible) {

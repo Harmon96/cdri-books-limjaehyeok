@@ -9,10 +9,11 @@ import { useIsWished } from '../hooks/useWishlist';
 
 interface WishButtonProps {
   book: Book;
+  restoreUndoFocus?: () => void;
 }
 
 /** 크기는 놓인 자리를 따른다. 하트는 작게 보여도 누르는 영역은 넓다. */
-export function WishButton({ book }: WishButtonProps) {
+export function WishButton({ book, restoreUndoFocus }: WishButtonProps) {
   const isWished = useIsWished(book.id);
   const toggleWish = useToggleWish(book);
   const [hasInteracted, setHasInteracted] = useState(false);
@@ -23,9 +24,13 @@ export function WishButton({ book }: WishButtonProps) {
       aria-pressed={isWished}
       aria-label={`${book.title} 찜하기`}
       className="relative block size-full rounded-full after:absolute after:-inset-[13px] desktop:after:-inset-2"
-      onClick={() => {
+      onClick={(event) => {
         setHasInteracted(true);
-        toggleWish();
+        toggleWish(
+          restoreUndoFocus
+            ? { autoFocus: event.detail === 0, restore: restoreUndoFocus }
+            : undefined,
+        );
       }}
     >
       <HeartIcon

@@ -7,8 +7,6 @@ import { ResultCount } from '@/shared/ui/ResultCount';
 
 const PAGE_SIZE = 10;
 
-const renderWishButton = (book: Book) => <WishButton book={book} />;
-
 export function WishlistPage() {
   const { data: items = [] } = useWishlist();
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
@@ -19,11 +17,16 @@ export function WishlistPage() {
     [items, visibleCount],
   );
   const handleLoadMore = useCallback(() => setVisibleCount((count) => count + PAGE_SIZE), []);
+  const focusTitle = useCallback(() => titleRef.current?.focus({ preventScroll: true }), []);
+  const renderWishButton = useCallback(
+    (book: Book) => <WishButton book={book} restoreUndoFocus={focusTitle} />,
+    [focusTitle],
+  );
 
   // 찜을 해제한 행이 사라지면 포커스도 함께 사라진다. 읽던 자리를 잃지 않게 제목으로 옮긴다.
   const handleRemoved = useCallback(() => {
-    if (document.activeElement === document.body) titleRef.current?.focus({ preventScroll: true });
-  }, []);
+    if (document.activeElement === document.body) focusTitle();
+  }, [focusTitle]);
 
   return (
     <section aria-labelledby="wishlist-title" className="pt-6 desktop:pt-20">

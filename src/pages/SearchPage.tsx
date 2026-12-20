@@ -1,3 +1,5 @@
+import { useLocation } from 'react-router';
+
 import { BookList, BookListSkeleton, type Book } from '@/features/book';
 import {
   DetailSearchPopover,
@@ -13,6 +15,7 @@ import { ResultCount } from '@/shared/ui/ResultCount';
 const renderWishButton = (book: Book) => <WishButton book={book} />;
 
 export function SearchPage() {
+  const { key: locationKey } = useLocation();
   const { condition, search } = useSearchCondition();
   const bookSearch = useBookSearch(condition);
   // 아직 검색하지 않은 화면은 시안대로 0건, 조회에 실패하면 건수를 비운다.
@@ -31,10 +34,12 @@ export function SearchPage() {
         <div className="mt-3 flex items-center gap-3 desktop:mt-4 desktop:gap-4">
           <SearchBar
             query={condition?.mode === 'all' ? condition.query : ''}
+            detailSearchKey={condition?.mode === 'detail' ? locationKey : undefined}
             onSearch={(query) => search({ mode: 'all', query })}
           />
           <DetailSearchPopover
             condition={condition?.mode === 'detail' ? condition : null}
+            locationKey={locationKey}
             onSearch={search}
           />
         </div>
