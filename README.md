@@ -1,44 +1,105 @@
 # CERTICOS BOOKS
 
-CDRI 프론트엔드 사전과제로 만든 도서 검색 사이트입니다. 카카오 책 검색 API로 전체 검색과 제목·저자·출판사 검색을 할 수 있고, 관심 있는 책을 찜해 둘 수 있습니다.
+CDRI 프론트엔드 사전과제로 만든 도서 검색 사이트입니다.
 
-[배포 데모](https://cdri-books-limjaehyeok.vercel.app/) · [어린 왕자 검색 결과](https://cdri-books-limjaehyeok.vercel.app/?q=%EC%96%B4%EB%A6%B0+%EC%99%95%EC%9E%90) · [디자인 시스템](https://cdri-books-limjaehyeok.vercel.app/ui)
+[배포 데모](https://cdri-books-limjaehyeok.vercel.app/) · [검색 결과 예시](https://cdri-books-limjaehyeok.vercel.app/?q=%EC%96%B4%EB%A6%B0+%EC%99%95%EC%9E%90) · [디자인 시스템](https://cdri-books-limjaehyeok.vercel.app/ui)
 
-## 강조하고 싶은 기능
+![찜한 책이 꽂힌 원목 책장과 선택한 책의 상세 정보](docs/bookshelf.jpg)
 
-### 목록에서 그대로 펼쳐지는 책 상세
+## 프로젝트 개요
 
-검색 결과에서 **상세보기**를 누르면 작은 표지가 그 자리에서 커지고 책 소개와 가격이 펼쳐집니다. 닫힌 행과 펼친 행에 같은 표지와 버튼을 써서 중간에 다시 눌러도 움직임이 이어집니다. 큰 표지는 처음 펼칠 때 불러옵니다. [책 목록 컴포넌트](src/features/book/ui/BookListItem.tsx)
+카카오 책 검색 API로 책을 찾고, 관심 있는 책을 찜해서 나만의 책장에 정리할 수 있습니다.
 
-### 하트는 바로 바뀌고, 실수는 되돌릴 수 있습니다
+| 화면                  | 기능                                                                         |
+| --------------------- | ---------------------------------------------------------------------------- |
+| 도서 검색             | 전체 검색, 제목·저자명·출판사 상세 검색, 최근 검색어 8개, 10권씩 무한 스크롤 |
+| 내가 찜한 책          | 찜 목록, 찜 해제와 실행 취소, 책장 보기                                      |
+| 디자인 시스템 (`/ui`) | 색·글자 토큰, 공용 컴포넌트, 로딩·빈 결과·오류 상태                          |
 
-하트를 누르면 화면부터 바꾸고 저장은 누른 순서대로 처리합니다. 여러 권을 연달아 눌렀을 때 저장에 실패한 책만 되돌립니다. **내가 찜한 책**에서 찜을 해제한 뒤 **실행 취소**를 누르면 책이 원래 순서로 돌아옵니다. [찜과 실행 취소 코드](src/features/wishlist/hooks/useToggleWish.ts)
+## 실행 방법 및 환경 설정
 
-### 검색과 찜 화면이 같은 책 목록을 씁니다
-
-책 목록에 표시할 찜 버튼은 각 페이지에서 넘깁니다. Figma의 색과 글자 크기, 움직임에 쓰는 시간은 토큰으로 정리했습니다. 디자인 시스템 페이지에서 버튼과 책 목록을 비롯해 로딩, 빈 결과, 오류 상태도 볼 수 있습니다. [디자인 토큰](src/styles/tokens.css)
-
-## 코드 구성
-
-- `app`과 `pages`에서 라우트와 화면을 조립합니다. 책·검색·찜 로직은 `features`에, 공용 UI는 `shared`에 둡니다.
-- 전체 검색과 상세 검색은 URL의 `q`, `target`으로 관리합니다. 새로고침하거나 뒤로 가면 URL에 담긴 조건으로 검색합니다. 결과는 10권씩 불러오고 다음 요청에 실패하면 기존 목록을 둔 채 다시 시도할 수 있습니다. [검색 조건](src/features/search/model/searchCondition.ts)
-- 브라우저는 `/api/books`를 호출합니다. 로컬에서는 Vite 프록시가, 배포 환경에서는 Vercel 함수가 카카오 요청에 키를 붙입니다. 찜 목록과 최근 검색어는 브라우저에 저장합니다. [도서 검색 API](api/books.ts)
-
-React, TypeScript, Vite를 사용했습니다. 라우팅은 React Router, 조회와 찜 상태는 TanStack Query로 관리합니다. 화면에는 Tailwind CSS, Radix UI, Motion을 사용했습니다.
-
-## 로컬 실행
-
-Node.js 22.12 이상에서 실행합니다.
+Node.js 22.12 이상이 필요합니다.
 
 ```bash
+git clone https://github.com/Harmon96/cdri-books-limjaehyeok.git
+cd cdri-books-limjaehyeok
 npm ci
 cp .env.example .env
 ```
 
-`.env`의 `KAKAO_REST_API_KEY`에 카카오 REST API 키를 넣고 `npm run dev`를 실행합니다. 기본 주소는 `http://localhost:5173`입니다. [카카오 앱 키 안내](https://developers.kakao.com/docs/ko/app-setting/app)
+`.env`에 카카오 REST API 키를 넣습니다. 메일로 보내 드린 `.env`가 있다면 그 파일을 프로젝트 루트에 두시면 됩니다.
 
-`npm test`로 검색 조건, 무한 스크롤과 재시도, 찜 실행 취소, 도서 API 응답을 확인할 수 있습니다. `npm run lint`는 코드 검사, `npm run build`는 타입 검사와 배포 빌드를 실행합니다.
+```text
+KAKAO_REST_API_KEY=발급받은_REST_API_키
+```
 
-## AI 사용
+```bash
+npm run dev    # http://localhost:5173
+```
 
-시안을 유지하면서 상세보기의 움직임, 무한 스크롤, 찜 실행 취소를 챙기기로 먼저 정했습니다. Claude Code를 기획 정리와 초기 구현에 썼고, Codex를 버그 수정, 회귀 테스트, 배포 화면 확인에 활용했습니다.
+| 명령어          | 내용                            |
+| --------------- | ------------------------------- |
+| `npm test`      | 단위·통합 테스트                |
+| `npm run lint`  | ESLint와 폴더 간 의존 방향 검사 |
+| `npm run build` | 타입 검사와 배포 빌드           |
+
+## 폴더 구조 및 주요 코드
+
+```text
+api/books.ts      배포 환경에서 카카오 API를 호출하는 Vercel 함수
+src/
+├─ app/           라우트, Provider, 공통 레이아웃
+├─ pages/         검색, 찜, 디자인 시스템 화면
+├─ features/
+│  ├─ book/       책 타입, 표지, 책 목록
+│  ├─ search/     검색 조건, API 호출, 최근 검색어
+│  └─ wishlist/   찜 저장, 실행 취소, 책장
+├─ shared/        버튼·팝오버·토스트 등 공용 UI와 유틸
+└─ styles/        디자인 토큰과 전역 스타일
+```
+
+기능별로 폴더를 나누고, 그 안은 필요한 만큼 `api`, `model`, `hooks`, `ui`로 나눴습니다. `search`와 `wishlist`는 서로 모르게 두고 `pages`에서 조립합니다. 이 규칙은 ESLint로 검사합니다.
+
+| 코드                                                               | 역할                                                                                                                 |
+| ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| [searchCondition.ts](src/features/search/model/searchCondition.ts) | 검색 조건을 URL로 관리합니다. 새로고침과 뒤로 가기에도 조건이 남고, 전체 검색과 상세 검색은 둘 중 하나만 적용됩니다. |
+| [BookListItem.tsx](src/features/book/ui/BookListItem.tsx)          | 검색과 찜 화면이 같이 쓰는 책 한 줄입니다. 찜 버튼은 페이지에서 넘겨받습니다.                                        |
+| [useToggleWish.ts](src/features/wishlist/hooks/useToggleWish.ts)   | 찜하기, 실패한 책만 되돌리기, 실행 취소를 처리합니다.                                                                |
+| [bookshelf.ts](src/features/wishlist/model/bookshelf.ts)           | 책장의 칸 배치와 자리 교환 규칙입니다.                                                                               |
+| [api/books.ts](api/books.ts)                                       | 서버에서 카카오 API 키를 붙입니다. 로컬에서는 Vite 프록시가 같은 일을 해서 브라우저에 키가 노출되지 않습니다.        |
+
+## 라이브러리 선택 이유
+
+| 라이브러리                        | 선택 이유                                                                                                        |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| React, TypeScript, TanStack Query | 과제 필수 스택입니다. TanStack Query는 무한 스크롤과 찜하기의 Optimistic Update에도 사용했습니다.                |
+| Vite                              | 화면 수가 적은 사이트라 가볍게 시작할 수 있고, 프록시로 API 키를 숨기기도 쉬웠습니다.                            |
+| React Router                      | 검색 조건을 URL에 담으려고 사용했습니다.                                                                         |
+| Tailwind CSS, cva                 | Figma의 색과 글자 크기를 토큰으로 등록하고, 버튼처럼 모양이 여러 개인 컴포넌트를 한곳에서 관리하려고 골랐습니다. |
+| Radix UI                          | 팝오버, 셀렉트, 다이얼로그의 포커스와 키보드 동작을 맡기고 디자인은 Figma에 맞췄습니다.                          |
+| Motion                            | 찜 목록에서 사라지는 책과 토스트, 책장의 움직임에 사용했습니다.                                                  |
+| Vitest, Testing Library           | 검색부터 찜, 실행 취소까지 사용자가 누르는 순서대로 확인하려고 골랐습니다.                                       |
+
+## 강조하고 싶은 기능
+
+### 1. 직접 꾸미는 나만의 책장
+
+**내가 찜한 책 → 책장 보기**에서 볼 수 있습니다. 찜한 책이 원목 책장에 꽂히고, 책을 끌어서 원하는 자리로 옮길 수 있습니다. 배치는 새로고침해도 남습니다.
+
+실제 책장처럼 보이도록 표지 왼쪽 가장자리를 책등까지 이어서 책마다 색이 다릅니다. 두께는 정가로 어림했습니다. 모바일에서는 책을 길게 눌러 옮기고, 키보드로도 옮길 수 있습니다. [책등](src/features/wishlist/ui/BookSpine.tsx) · [드래그](src/features/wishlist/ui/useBookshelfDrag.ts)
+
+### 2. 목록에서 그대로 펼쳐지는 상세보기
+
+**상세보기**를 누르면 작은 표지가 그 자리에서 커지면서 책 소개와 가격이 열립니다. 닫힌 상태와 펼친 상태가 같은 표지를 쓰기 때문에 중간에 다시 눌러도 움직임이 끊기지 않습니다. 고화질 표지는 처음 펼칠 때 불러옵니다.
+
+### 3. 바로 반응하고 되돌릴 수 있는 찜하기
+
+하트를 누르면 화면이 먼저 바뀌고 저장은 누른 순서대로 처리됩니다. 저장에 실패하면 그 책만 원래대로 돌립니다. 찜을 해제했을 때는 5초 동안 **실행 취소**를 누를 수 있고, 목록과 책장의 원래 자리로 돌아옵니다.
+
+### 4. 화면이 함께 쓰는 디자인 시스템
+
+Figma의 색, 글자 크기와 움직임 시간을 [디자인 토큰](src/styles/tokens.css)으로 정리하고 두 화면에서 같은 컴포넌트를 사용했습니다. [디자인 시스템 페이지](https://cdri-books-limjaehyeok.vercel.app/ui)에서 버튼, 책 목록과 로딩·오류 상태를 한 번에 볼 수 있습니다.
+
+## AI 활용
+
+기능 범위와 디자인 방향은 직접 정했습니다. Claude Code는 기획 정리와 구현에, Codex는 버그 수정과 테스트, 책장 초안에 사용했습니다. 책장의 나뭇결 이미지도 AI로 만들었습니다.
