@@ -1,0 +1,323 @@
+/*
+ * 닫힌 행과 펼친 행은 같은 DOM이고 좌표만 다르다.
+ * 좌표는 Figma BookListItem(960×100)과 BookListItemDetail(960×344)의 값이다.
+ */
+.item {
+  --move: var(--duration-slow) var(--ease-move);
+  --cover-width: 48px;
+  --cover-height: 68px;
+  --cover-x: 48px;
+  --cover-y: 16px;
+  --heart-size: 16px;
+  --heart-inset: 0px;
+  --text-x: 144px;
+  --heading-y: 37px;
+  --heading-right: 402px;
+  --row-height: 99px;
+  --buy-y: 26px;
+  --buy-right: 139px;
+  --buy-width: 115px;
+  --price-y: 37px;
+  --price-right: 310px;
+
+  position: relative;
+}
+
+.item[data-open='true'] {
+  --cover-width: 210px;
+  --cover-height: 280px;
+  --cover-x: 54px;
+  --cover-y: 24px;
+  --heart-size: 24px;
+  --heart-inset: 8px;
+  --text-x: 296px;
+  --heading-y: 45px;
+  --heading-right: 147px;
+  --row-height: 343px;
+  --buy-y: 256px;
+  --buy-right: 16px;
+  --buy-width: 240px;
+  --price-y: 203px;
+  --price-right: 20px;
+}
+
+.cover {
+  position: absolute;
+  top: var(--cover-y);
+  left: var(--cover-x);
+  width: var(--cover-width);
+  height: var(--cover-height);
+  transition:
+    top var(--move),
+    left var(--move),
+    width var(--move),
+    height var(--move);
+}
+
+.coverImage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.wish {
+  position: absolute;
+  top: var(--heart-inset);
+  right: var(--heart-inset);
+  width: var(--heart-size);
+  height: var(--heart-size);
+  transition:
+    top var(--move),
+    right var(--move),
+    width var(--move),
+    height var(--move);
+}
+
+.body {
+  min-height: var(--row-height);
+  padding: var(--heading-y) 0 0 var(--text-x);
+  transition:
+    min-height var(--move),
+    padding var(--move);
+}
+
+.heading {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  margin-right: var(--heading-right);
+  transition: margin var(--move);
+}
+
+.title,
+.authors {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.title {
+  min-width: 0;
+}
+
+/* 자리가 모자라면 제목보다 저자를 먼저 줄인다. */
+.authors {
+  flex: 0 1000 auto;
+  min-width: 56px;
+}
+
+.item[data-open='true'] :is(.title, .authors) {
+  overflow: visible;
+  white-space: normal;
+}
+
+.details {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--move),
+    opacity var(--duration-fast) linear,
+    visibility var(--duration-slow);
+}
+
+.item[data-open='true'] .details {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  opacity: 1;
+  transition:
+    grid-template-rows var(--move),
+    opacity var(--duration-base) linear 100ms,
+    visibility 0s;
+}
+
+.detailsInner {
+  min-height: 0;
+  overflow: hidden;
+  max-width: 360px;
+  margin-right: 272px;
+}
+
+.price {
+  position: absolute;
+  top: var(--price-y);
+  right: var(--price-right);
+  transition:
+    top var(--move),
+    right var(--move);
+}
+
+.priceLabel {
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  margin-right: 8px;
+  translate: 0 -50%;
+}
+
+.originalPrice {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+}
+
+/* 펼쳤을 때만 보이는 가격 정보 */
+.onlyOpen {
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity var(--duration-fast) linear,
+    visibility var(--duration-fast);
+}
+
+.item[data-open='true'] .onlyOpen {
+  visibility: visible;
+  opacity: 1;
+  transition:
+    opacity var(--duration-base) linear 140ms,
+    visibility 0s;
+}
+
+.actions {
+  display: contents;
+}
+
+.buy {
+  position: absolute;
+  top: var(--buy-y);
+  right: var(--buy-right);
+  width: var(--buy-width);
+  transition:
+    top var(--move),
+    right var(--move),
+    width var(--move),
+    background-color var(--duration-fast);
+}
+
+.more {
+  position: absolute;
+  top: 26px;
+  right: 16px;
+  width: 115px;
+}
+
+.chevron {
+  transition: rotate var(--move);
+}
+
+.item[data-open='true'] .chevron {
+  rotate: 180deg;
+}
+
+/* 시안 폭(960)보다 좁은 PC 화면 */
+@media (769px <= width <= 1007px) {
+  .item {
+    --cover-x: 16px;
+    --text-x: 88px;
+  }
+
+  .item[data-open='true'] {
+    --cover-width: 150px;
+    --cover-height: 200px;
+    --cover-x: 16px;
+    --text-x: 190px;
+  }
+}
+
+/* 모바일: 표지 옆에 글, 버튼은 아래 줄 */
+@media (width <= 768px) {
+  .item {
+    --cover-width: 64px;
+    --cover-height: 91px;
+    --heart-size: 18px;
+    --heart-inset: 2px;
+
+    display: grid;
+    grid-template-columns: var(--cover-width) minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto auto;
+    column-gap: 16px;
+    padding: 16px 0;
+    transition: grid-template-columns var(--move);
+  }
+
+  .item[data-open='true'] {
+    --cover-width: 120px;
+    --cover-height: 160px;
+    --heart-size: 24px;
+    --heart-inset: 6px;
+  }
+
+  .cover {
+    position: relative;
+    inset: auto;
+    grid-area: 1 / 1 / 3 / 2;
+  }
+
+  .body {
+    display: contents;
+  }
+
+  .heading {
+    grid-area: 1 / 2;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    margin: 0;
+  }
+
+  .title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+  }
+
+  .item[data-open='true'] .title {
+    -webkit-line-clamp: unset;
+  }
+
+  .authors {
+    max-width: 100%;
+  }
+
+  .price {
+    position: static;
+    grid-area: 2 / 2;
+    margin-top: 4px;
+  }
+
+  .originalPrice,
+  .priceLabel {
+    position: static;
+    margin-right: 0;
+    translate: none;
+  }
+
+  .item:not([data-open='true']) .onlyOpen {
+    display: none;
+  }
+
+  .details {
+    grid-area: 3 / 1 / 4 / 3;
+  }
+
+  .detailsInner {
+    max-width: none;
+    margin-right: 0;
+  }
+
+  .actions {
+    display: grid;
+    grid-area: 4 / 1 / 5 / 3;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .buy,
+  .more {
+    position: static;
+    width: auto;
+  }
+}
