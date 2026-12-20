@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { wishlistRepository } from '@/features/wishlist/api/wishlistRepository';
@@ -20,6 +20,67 @@ const bookTitles = () => screen.queryAllByRole('heading', { level: 3 }).map((h) 
 const storedTitles = async () => (await wishlistRepository.list()).map(({ book }) => book.title);
 
 describe('내가 찜한 책', () => {
+  it('책장 보기에서 고른 책의 정보를 보여 주고 옮긴 자리도 저장한다', async () => {
+    await saveWishes('가', '나');
+    const { router, user } = renderApp('/wishlist');
+    await user.click(screen.getByRole('link', { name: '책장 보기' }));
+    expect(router.state.location.search).toBe('?view=shelf');
+
+    await user.click(await screen.findByRole('button', { name: '가 상세보기' }));
+    const details = within(screen.getByRole('complementary', { name: '선택한 책 정보' }));
+    expect(details.getByRole('heading', { name: '가' })).toBeVisible();
+    expect(details.getByText('책 소개입니다.')).toBeVisible();
+
+    screen.getByRole('button', { name: '가 옮기기' }).focus();
+    await user.keyboard(' {ArrowDown}{ArrowRight}{Enter}');
+
+    const secondShelf = within(screen.getByRole('list', { name: '2번째 선반' }));
+    expect(await secondShelf.findByRole('button', { name: '가 상세보기' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(secondShelf.getByRole('button', { name: '가 옮기기' })).toHaveFocus();
+    expect(details.getByRole('heading', { name: '가' })).toBeVisible();
+    expect((await wishlistRepository.list()).find(({ book }) => book.id === '가')?.shelfSlot).toBe(
+      13,
+    );
+
+    await user.click(screen.getByRole('link', { name: '목록 보기' }));
+    expect(router.state.location.search).toBe('');
+    expect(await screen.findByRole('heading', { name: '가', level: 3 })).toBeVisible();
+  });
+
+  it('좁은 화면에서는 하단에서 상세를 열고 원래 표지로 포커스를 돌려준다', async () => {
+    const originalMatchMedia = Object.getOwnPropertyDescriptor(window, 'matchMedia');
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      value: (query: string) => ({
+        media: query,
+        matches: false,
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+        addListener: () => undefined,
+        removeListener: () => undefined,
+      }),
+    });
+
+    try {
+      await saveWishes('가');
+      const { user } = renderApp('/wishlist?view=shelf');
+      const cover = await screen.findByRole('button', { name: '가 상세보기' });
+      await user.click(cover);
+
+      const sheet = within(await screen.findByRole('dialog', { name: '가' }));
+      expect(sheet.getByText('책 소개입니다.')).toBeVisible();
+      await user.click(sheet.getByRole('button', { name: '책 상세 닫기' }));
+      await waitFor(() => expect(cover).toHaveFocus());
+    } finally {
+      cleanup();
+      if (originalMatchMedia) Object.defineProperty(window, 'matchMedia', originalMatchMedia);
+      else Reflect.deleteProperty(window, 'matchMedia');
+    }
+  });
+
   it('실행 취소하면 원래 자리로 돌아온다', async () => {
     await saveWishes('가', '나', '다');
     const { user } = renderApp('/wishlist');

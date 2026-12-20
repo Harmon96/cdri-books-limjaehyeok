@@ -1,0 +1,157 @@
+.spine {
+  position: relative;
+  display: block;
+  container-type: size;
+  width: 100%;
+  height: calc(var(--spine-height) * 100%);
+  overflow: hidden;
+  border-radius: 2px 2px 1px 1px;
+  background-color: var(--spine-binding);
+  background-image: var(--spine-cover);
+  /* 표지 폭의 왼쪽 4%만 책등 너비로 늘린다. */
+  background-position: 1.5% 0;
+  background-size: 2500% 100%;
+  box-shadow:
+    0 0 0 0.5px #1a0d0659,
+    2px 1px 3px #1a0d0699;
+  transform-origin: bottom center;
+  transition:
+    transform var(--duration-base) var(--ease-enter),
+    box-shadow var(--duration-fast);
+}
+
+/* 가장자리에 걸린 글자나 무늬를 뭉개 제본 천처럼 보이게 한다. */
+.spine::before {
+  position: absolute;
+  inset: -6px;
+  background: inherit;
+  filter: blur(3px);
+  content: '';
+}
+
+/* 둥근 책등의 빛과 앞표지로 꺾이는 홈 */
+.spine::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    #0000006b 0%,
+    #00000014 13%,
+    #ffffff3d 30%,
+    #ffffff0f 48%,
+    #0000000a 70%,
+    #0000003d 93%,
+    #00000070 100%
+  );
+  box-shadow: inset 0 1px 0 #ffffff59;
+  content: '';
+}
+
+/*
+ * 표지 한 지점의 색을 글자 모양으로 자르고 명암을 뒤집어, 밝은 책은 검게 어두운 책은 희게 새긴다.
+ * halo는 뒤집지 않은 같은 글자다. 무늬가 섞인 표지에서도 글자 둘레에 반대색을 깔아 준다.
+ */
+.print,
+.halo,
+.rules {
+  position: absolute;
+  inset: 0;
+  background: inherit;
+  background-position: 1.5% 30%;
+  background-size: 6000% 6000%;
+  filter: grayscale(1) invert(1) brightness(0.92) contrast(60);
+}
+
+.halo {
+  filter: grayscale(1) brightness(1.08) contrast(60) blur(1.5px);
+  opacity: 0.85;
+}
+
+.print,
+.halo {
+  --title-room: 84;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-direction: column;
+  gap: 3px;
+  padding-block: 8cqh;
+  background-clip: text;
+  color: transparent;
+}
+
+.title {
+  display: flex;
+  min-height: 0;
+  flex-direction: row-reverse;
+  font-size: clamp(
+    7.5px,
+    min(58cqw / var(--line-count, 1), var(--title-room) * 0.94cqh / var(--title-length)),
+    17px
+  );
+  font-weight: 750;
+}
+
+.line,
+.author {
+  overflow: hidden;
+  line-height: 1.2;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+}
+
+.spine[data-lines='2'] {
+  --line-count: 1.7;
+}
+
+.author {
+  flex: none;
+  font-size: clamp(6px, 28cqw, 7.5px);
+  font-weight: 500;
+}
+
+.picture {
+  position: absolute;
+  inset: auto 0 0;
+  height: 26cqh;
+  background: var(--spine-cover) center 42% / cover;
+}
+
+.spine[data-design='picture'] :is(.print, .halo) {
+  --title-room: 63;
+  padding-bottom: 29cqh;
+}
+
+.rules {
+  mask: linear-gradient(
+    #000 0 0.8px,
+    transparent 0 2.4px,
+    #000 0 3.2px,
+    transparent 0 calc(100% - 3.2px),
+    #000 0 calc(100% - 2.4px),
+    transparent 0 calc(100% - 0.8px),
+    #000 0
+  );
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: 100% 93%;
+}
+
+.spine[data-design='ruled'] :is(.print, .halo) {
+  --title-room: 76;
+  padding-block: 12cqh;
+}
+
+.spine[data-author='true'] :is(.print, .halo) {
+  --title-room: 46;
+}
+
+.spine[data-author='true'][data-design='picture'] :is(.print, .halo) {
+  --title-room: 63;
+}
+
+.spine[data-author='true'][data-design='picture'] .author {
+  display: none;
+}

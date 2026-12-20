@@ -1,0 +1,16 @@
+@keyframes bookshelf-sheet-enter {
+  from {
+    opacity: 0.75;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sheet[data-state='open'] {
+    animation: bookshelf-sheet-enter var(--duration-base) var(--ease-enter) both;
+  }
+}

@@ -33,7 +33,9 @@ export function useWishlistSync() {
   useEffect(
     () =>
       wishlistRepository.subscribe(() => {
-        void queryClient.invalidateQueries({ queryKey: wishlistKeys.list, exact: true });
+        if (!queryClient.isMutating({ mutationKey: wishlistKeys.change })) {
+          void queryClient.invalidateQueries({ queryKey: wishlistKeys.list, exact: true });
+        }
       }),
     [queryClient],
   );

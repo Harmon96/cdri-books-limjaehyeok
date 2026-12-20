@@ -5,7 +5,8 @@ import { useToast, type ToastActionFocus } from '@/shared/ui/Toast';
 
 import { wishlistKeys } from '../api/queryKeys';
 import { wishlistRepository } from '../api/wishlistRepository';
-import { removeWish, upsertWish, type WishItem } from '../model/wishItem';
+import { placeWishOnShelf } from '../model/bookshelf';
+import { removeWish, type WishItem } from '../model/wishItem';
 
 interface WishChange {
   item: WishItem;
@@ -40,14 +41,14 @@ export function useChangeWish() {
       const previous = findWish(items, item.book.id);
 
       updateItems((current) =>
-        isWished ? upsertWish(current, item) : removeWish(current, item.book.id),
+        isWished ? placeWishOnShelf(current, item) : removeWish(current, item.book.id),
       );
       return { previous };
     },
     onError: (_error, { item }, context) => {
       const previous = context?.previous;
       updateItems((current) =>
-        previous ? upsertWish(current, previous) : removeWish(current, item.book.id),
+        previous ? placeWishOnShelf(current, previous) : removeWish(current, item.book.id),
       );
       showToast({ message: '찜을 저장하지 못했습니다. 다시 시도해 주세요.' });
     },

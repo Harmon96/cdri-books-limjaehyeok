@@ -1,0 +1,238 @@
+.shelf {
+  --walnut-grain: url('./assets/walnut-grain.jpg');
+  --shelf-board-height: 12px;
+  --shelf-headroom: 14px;
+  --book-room: clamp(104px, 14vw, 116px);
+  width: min(100%, 22rem);
+  margin-inline: auto;
+  overflow: clip;
+  padding: clamp(11px, 1.8vw, 17px) clamp(11px, 1.8vw, 17px) clamp(17px, 2.4vw, 24px);
+  border: 1px solid #54341f;
+  border-radius: 8px;
+  background-color: #93603a;
+  background-image:
+    linear-gradient(90deg, #4a2a1999, transparent 7% 93%, #42271988), var(--walnut-grain);
+  background-size:
+    100% 100%,
+    370px auto;
+  box-shadow:
+    inset 0 2px 1px #f0c298ba,
+    inset 2px 0 2px #edb38061,
+    inset -2px -3px 4px #442c1ca6,
+    0 21px 29px -23px #392315b8,
+    0 4px 9px -4px #3923155c;
+}
+
+.row {
+  position: relative;
+  display: flex;
+  gap: 1px;
+  margin: 0;
+  padding: 0 clamp(4px, 1vw, 7px);
+  list-style: none;
+  background-color: #6e482e;
+  background-image:
+    linear-gradient(180deg, #211008ed 0%, #2d180e79 19%, #2a160a22 62%, #25120882 100%),
+    var(--walnut-grain);
+  background-position:
+    center,
+    center 25%;
+  background-size:
+    100% 100%,
+    100% auto;
+  box-shadow:
+    inset 10px 0 13px -7px #211108f5,
+    inset -10px 0 13px -7px #211108de;
+}
+
+.row:nth-child(even) {
+  background-position:
+    center,
+    center 61%;
+}
+
+.row::after {
+  position: absolute;
+  inset: auto 0 0;
+  box-sizing: border-box;
+  height: var(--shelf-board-height);
+  border-top: 1px solid #c08e60;
+  border-bottom: 1px solid #452b1b;
+  background:
+    repeating-linear-gradient(2deg, #4c2d1b33 0 1px, transparent 1px 4px),
+    linear-gradient(#b47e50 0%, #a36e42 24%, #875733 31%, #694228 83%, #573822 100%);
+  box-shadow: 0 3px 7px #2c170d8c;
+  content: '';
+  pointer-events: none;
+}
+
+.slot {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  height: calc(var(--shelf-headroom) + var(--book-room) + var(--shelf-board-height));
+}
+
+.book {
+  position: absolute;
+  inset: var(--shelf-headroom) 0 var(--shelf-board-height);
+  animation: settle var(--duration-base) var(--ease-enter) both;
+}
+
+.bookButton {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: end;
+  width: 100%;
+  transform-origin: bottom left;
+  transition: transform var(--duration-slow) var(--ease-enter);
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.shelf .bookButton {
+  cursor: grab;
+}
+
+/* 나란히 꽂힌 책 옆이 비면 마지막 책이 이웃에 살짝 기댄다. */
+.slot[data-empty='false']
+  + .slot[data-empty='false']
+  + .slot[data-empty='false']:has(+ .slot[data-empty='true'])
+  .bookButton {
+  transform: translateX(calc(var(--book-room) * 0.062)) rotate(-4deg);
+}
+
+.bookButton[aria-pressed='true'] {
+  z-index: 1;
+}
+
+.bookButton[aria-pressed='true'] [data-spine] {
+  box-shadow:
+    0 0 0 1px #f9e6be,
+    0 0 0 3px var(--action),
+    3px 7px 11px #1d1009a8;
+  transform: translateY(-7px);
+}
+
+.bookButton:focus-visible {
+  z-index: 2;
+  outline: none;
+}
+
+.bookButton:focus-visible [data-spine] {
+  outline: 2px solid #f5dda5;
+  outline-offset: 3px;
+}
+
+/* 포인터로는 책을 직접 잡는다. 옮기기 버튼은 키보드와 스크린 리더가 쓴다. */
+.handle {
+  position: absolute;
+  z-index: 3;
+  top: -10px;
+  left: 50%;
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border: 1px solid #4c2c1d90;
+  border-radius: 50%;
+  background: #f1dfbd;
+  color: #623d24;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.handle:focus-visible,
+.handle[aria-pressed='true'] {
+  opacity: 1;
+}
+
+.handle:focus-visible {
+  outline: 2px solid #f5dda5;
+  outline-offset: 2px;
+}
+
+.grip {
+  width: 8px;
+  height: 12px;
+  background: radial-gradient(circle, currentColor 0.9px, transparent 1.1px) 0 0 / 4px 4px;
+}
+
+.handle[aria-pressed='true'] {
+  border-color: var(--action);
+  background: var(--action);
+  color: var(--on-action);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .shelf[data-dragging='false'] .bookButton:hover [data-spine] {
+    transform: translateY(-7px);
+  }
+}
+
+.slot[data-origin='true'] [data-spine] {
+  opacity: 0.25;
+}
+
+.shelf[data-dragging='true'] .slot[data-empty='true']::before,
+.slot[data-target='true']::after {
+  position: absolute;
+  inset: var(--shelf-headroom) 1px var(--shelf-board-height);
+  border-radius: 2px 2px 0 0;
+  content: '';
+  pointer-events: none;
+}
+
+.shelf[data-dragging='true'] .slot[data-empty='true']::before {
+  background: #e9ca8912;
+  box-shadow: inset 0 0 0 1px #e9ca8933;
+}
+
+.slot[data-target='true']::after {
+  z-index: 2;
+  background: #efcb8738;
+  box-shadow:
+    inset 0 0 0 2px #efcb87,
+    0 0 12px #efcb8759;
+}
+
+.shelf[data-placing='true'] .slot,
+.shelf[data-placing='true'] .bookButton {
+  cursor: copy;
+}
+
+.dragPreview {
+  position: fixed;
+  z-index: 80;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: end;
+  pointer-events: none;
+}
+
+.dragPreview [data-spine] {
+  box-shadow: 6px 14px 16px #23110b8f;
+  transform: translateY(-6px) scale(1.06) rotate(-3deg);
+}
+
+@keyframes settle {
+  from {
+    opacity: 0.65;
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book {
+    animation: none;
+  }
+
+  .shelf[data-dragging='false'] .bookButton:hover [data-spine],
+  .bookButton[aria-pressed='true'] [data-spine],
+  .dragPreview [data-spine] {
+    transform: none;
+  }
+}

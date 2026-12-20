@@ -5,6 +5,8 @@ export interface WishItem {
   book: Book;
   /** 정렬 기준이자, 실행 취소했을 때 원래 자리로 돌아가기 위한 값 */
   wishedAt: number;
+  /** 책장의 칸 번호. 예전 찜 데이터에는 값이 없다. */
+  shelfSlot?: number;
 }
 
 export function isWishItem(value: unknown): value is WishItem {

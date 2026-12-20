@@ -1,6 +1,7 @@
 import { readLocal, subscribeLocal, writeLocal } from '@/shared/lib/localStore';
 
-import { isWishItem, removeWish, upsertWish, type WishItem } from '../model/wishItem';
+import { moveWishOnShelf, placeSavedWishes, placeWishOnShelf } from '../model/bookshelf';
+import { isWishItem, removeWish, type WishItem } from '../model/wishItem';
 
 export const WISHLIST_STORAGE_KEY = 'cdri-books:wishlist';
 const VERSION = 1;
@@ -28,13 +29,17 @@ const write = (items: WishItem[]) =>
  */
 export const wishlistRepository = {
   async list(): Promise<WishItem[]> {
-    return read();
+    return placeSavedWishes(read());
   },
   async save(item: WishItem): Promise<void> {
-    write(upsertWish(read(), item));
+    write(placeWishOnShelf(read(), item));
   },
   async remove(bookId: string): Promise<void> {
-    write(removeWish(read(), bookId));
+    write(removeWish(placeSavedWishes(read()), bookId));
+  },
+  async move(bookId: string, targetSlot: number): Promise<void> {
+    const next = moveWishOnShelf(read(), bookId, targetSlot);
+    if (next) write(next);
   },
   subscribe: (onChange: () => void) => subscribeLocal(WISHLIST_STORAGE_KEY, onChange),
 };
