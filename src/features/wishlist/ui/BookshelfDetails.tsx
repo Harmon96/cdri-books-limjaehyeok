@@ -21,8 +21,9 @@ export function BookshelfDetails({ book, inDialog, focusTitle, onRemove }: Books
 
   return (
     <m.div
-      initial={{ opacity: 0, y: 6 }}
-      animate={{ opacity: 1, y: 0 }}
+      // 위치를 움직이면 패널이 잠깐 넘쳐 스크롤바가 깜빡이므로 투명도만 바꾼다.
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
       transition={motionTransition.base}
     >
       <div className="relative isolate grid place-items-center overflow-hidden bg-surface-muted px-6 py-7 min-[900px]:py-8">
