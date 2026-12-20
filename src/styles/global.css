@@ -1,0 +1,58 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/noto-sans-kr';
+@import './tokens.css';
+
+@layer base {
+  html {
+    color: var(--ink);
+    background: var(--surface);
+    scrollbar-gutter: stable;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    min-height: 100dvh;
+    font-family: var(--font-sans);
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--action);
+    outline-offset: 2px;
+  }
+}
+
+/*
+ * 배경을 화면에 고정해 떨어져 있는 조각들 위로 빛 한 줄기가 이어서 지나가게 한다.
+ */
+@utility skeleton-wave {
+  background: linear-gradient(
+      115deg,
+      var(--surface-muted) 42%,
+      color-mix(in srgb, var(--surface-muted), white 75%) 50%,
+      var(--surface-muted) 58%
+    )
+    fixed;
+  background-size: 250vw 100vh;
+  animation: skeleton-wave 1.6s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    background: var(--surface-muted);
+    animation: none;
+  }
+}
+
+@keyframes skeleton-wave {
+  from {
+    background-position: 125vw 0;
+  }
+  to {
+    background-position: -125vw 0;
+  }
+}
